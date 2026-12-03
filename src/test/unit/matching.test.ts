@@ -73,14 +73,14 @@ suite('matching: .env value references', () => {
 });
 
 suite('matching: ignore comments and setting', () => {
-	test('# comment at the end of the line', () => assert.strictEqual(hasIgnoreComment('KEY=1 # deadweight-ignore', undefined), true));
-	test('# comment on the line above', () => assert.strictEqual(hasIgnoreComment('KEY=1', '# deadweight-ignore'), true));
+	test('# comment at the end of the line', () => assert.strictEqual(hasIgnoreComment('KEY=1 # prunely-ignore', undefined), true));
+	test('# comment on the line above', () => assert.strictEqual(hasIgnoreComment('KEY=1', '# prunely-ignore'), true));
 	test('// comment on the line above', () =>
-		assert.strictEqual(hasIgnoreComment('"@/*": ["./src/*"],', '      // deadweight-ignore'), true));
+		assert.strictEqual(hasIgnoreComment('"@/*": ["./src/*"],', '      // prunely-ignore'), true));
 	test('comment at the end of the line above does not apply', () =>
-		assert.strictEqual(hasIgnoreComment('KEY=1', 'OTHER=2 # deadweight-ignore'), false));
-	test('"deadweight-ignored" is not the marker', () =>
-		assert.strictEqual(hasIgnoreComment('KEY=1 # deadweight-ignored', undefined), false));
+		assert.strictEqual(hasIgnoreComment('KEY=1', 'OTHER=2 # prunely-ignore'), false));
+	test('"prunely-ignored" is not the marker', () =>
+		assert.strictEqual(hasIgnoreComment('KEY=1 # prunely-ignored', undefined), false));
 
 	test('setting: wildcard, exact, and alias patterns', () => {
 		const isIgnored = ignoreMatcher(['NEXT_PUBLIC_*', 'left-pad', '@/*']);

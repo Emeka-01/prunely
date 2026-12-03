@@ -16,16 +16,16 @@ export function fixtureUri(relativePath: string): vscode.Uri {
 
 // Runs the scan command (which activates the extension if needed) and waits for it to finish.
 export async function scan(): Promise<void> {
-	await vscode.commands.executeCommand('deadweight.scan');
+	await vscode.commands.executeCommand('prunely.scan');
 }
 
-// Deadweight's findings for one file, sorted by name, e.g. { name: 'DEAD_KEY', code: 'unused-env-key', severity: 'warning' }.
+// Prunely's findings for one file, sorted by name, e.g. { name: 'DEAD_KEY', code: 'unused-env-key', severity: 'warning' }.
 export async function findings(relativePath: string): Promise<Finding[]> {
 	const uri = fixtureUri(relativePath);
 	const doc = await vscode.workspace.openTextDocument(uri);
 	return vscode.languages
 		.getDiagnostics(uri)
-		.filter((d) => d.source === 'deadweight')
+		.filter((d) => d.source === 'prunely')
 		.map((d) => ({
 			name: doc.getText(d.range),
 			code: String(d.code),

@@ -98,9 +98,9 @@ export function isInside(path: string, dir: string): boolean {
 // $KEY or ${KEY} (also ${KEY:-default}), not escaped as \$KEY.
 const ENV_VALUE_REF = /(?<!\\)\$\{?([A-Za-z_][A-Za-z0-9_]*)/g;
 
-// `# deadweight-ignore` (.env) or `// deadweight-ignore` (tsconfig), at the end of the line or on the line above.
-const IGNORE_SAME_LINE = /(?:#|\/\/)\s*deadweight-ignore\b/;
-const IGNORE_LINE_ABOVE = /^\s*(?:#|\/\/)\s*deadweight-ignore\b/;
+// `# prunely-ignore` (.env) or `// prunely-ignore` (tsconfig), at the end of the line or on the line above.
+const IGNORE_SAME_LINE = /(?:#|\/\/)\s*prunely-ignore\b/;
+const IGNORE_LINE_ABOVE = /^\s*(?:#|\/\/)\s*prunely-ignore\b/;
 
 // Keys pulled out of process.env / import.meta.env by destructuring. `...rest` is skipped.
 export function destructuredEnvKeys(text: string): string[] {
@@ -138,7 +138,7 @@ export function hasIgnoreComment(line: string, lineAbove: string | undefined): b
 	return IGNORE_SAME_LINE.test(line) || (lineAbove !== undefined && IGNORE_LINE_ABOVE.test(lineAbove));
 }
 
-// Builds a matcher from the `deadweight.ignore` setting. `*` matches any characters (NEXT_PUBLIC_*).
+// Builds a matcher from the `prunely.ignore` setting. `*` matches any characters (NEXT_PUBLIC_*).
 export function ignoreMatcher(patterns: readonly string[]): (name: string) => boolean {
 	const regexes = patterns.map((p) => new RegExp(`^${p.split('*').map(escapeRegExp).join('.*')}$`));
 	return (name) => regexes.some((r) => r.test(name));

@@ -1,18 +1,18 @@
 {
-  "name": "deadweight",
-  "displayName": "Deadweight",
-  "description": "Find and remove unused dependencies, stale .env keys, and dead tsconfig paths.",
+  "name": "prunely",
+  "displayName": "Prunely",
+  "description": "Find what's unused. Remove what's unnecessary. Keep your project lean. Flags unused dependencies, stale .env keys and dead tsconfig paths.",
   "version": "0.1.0",
   "publisher": "MechX",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Emeka-01/deadweight.git"
+    "url": "https://github.com/Emeka-01/prunely.git"
   },
   "bugs": {
-    "url": "https://github.com/Emeka-01/deadweight/issues"
+    "url": "https://github.com/Emeka-01/prunely/issues"
   },
-  "homepage": "https://github.com/Emeka-01/deadweight#readme",
+  "homepage": "https://github.com/Emeka-01/prunely#readme",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -39,37 +39,37 @@
   "contributes": {
     "commands": [
       {
-        "command": "deadweight.scan",
-        "title": "Deadweight: Scan Config Files"
+        "command": "prunely.scan",
+        "title": "Prunely: Scan Config Files"
       },
       {
-        "command": "deadweight.ignoreName",
-        "title": "Deadweight: Always Ignore Name"
+        "command": "prunely.ignoreName",
+        "title": "Prunely: Always Ignore Name"
       }
     ],
     "menus": {
       "commandPalette": [
         {
-          "command": "deadweight.ignoreName",
+          "command": "prunely.ignoreName",
           "when": "false"
         }
       ]
     },
     "configuration": {
-      "title": "Deadweight",
+      "title": "Prunely",
       "properties": {
-        "deadweight.ignore": {
+        "prunely.ignore": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "default": [],
-          "markdownDescription": "Names Deadweight should never flag: `.env` keys, dependency names, or tsconfig path aliases and targets. `*` matches any characters, e.g. `NEXT_PUBLIC_*`. You can also silence a single line in a `.env` or tsconfig file with a `# deadweight-ignore` / `// deadweight-ignore` comment at the end of it or on the line above."
+          "markdownDescription": "Names Prunely should never flag: `.env` keys, dependency names, or tsconfig path aliases and targets. `*` matches any characters, e.g. `NEXT_PUBLIC_*`. You can also silence a single line in a `.env` or tsconfig file with a `# prunely-ignore` / `// prunely-ignore` comment at the end of it or on the line above."
         },
-        "deadweight.checkDevDependencies": {
+        "prunely.checkDevDependencies": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "Also check `devDependencies` in `package.json`. Off by default: dev tools are often used in ways Deadweight can't see (by your editor, or by another tool's config), so expect to ignore a few with `#deadweight.ignore#`."
+          "markdownDescription": "Also check `devDependencies` in `package.json`. Off by default: dev tools are often used in ways Prunely can't see (by your editor, or by another tool's config), so expect to ignore a few with `#prunely.ignore#`."
         }
       }
     }

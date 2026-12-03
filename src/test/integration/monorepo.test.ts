@@ -1,5 +1,5 @@
 // Runs against test-fixtures/monorepo (see .vscode-test.mjs). Its .vscode/settings.json turns on
-// deadweight.checkDevDependencies.
+// prunely.checkDevDependencies.
 import * as assert from 'assert';
 import { findings, info, scan, warning } from './helpers';
 

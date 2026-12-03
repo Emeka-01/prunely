@@ -29,7 +29,7 @@ const EXCLUDE_GLOB = '**/{node_modules,dist,out,build,coverage,.git,.next,.svelt
 // Matches a KEY=value line, optionally prefixed with "export"
 const ENV_LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/;
 
-// Runtime dependencies are always checked; devDependencies only with `deadweight.checkDevDependencies`, since they're mostly CLI tools and type packages that are harder to detect.
+// Runtime dependencies are always checked; devDependencies only with `prunely.checkDevDependencies`, since they're mostly CLI tools and type packages that are harder to detect.
 const DEP_SECTIONS = ['dependencies', 'optionalDependencies'];
 
 // Extensions TypeScript tries when a path target has no wildcard ("@utils": ["src/utils"]).
@@ -52,11 +52,11 @@ const FIX_LABELS: Record<string, string> = {
 let diagnostics: vscode.DiagnosticCollection;
 
 export function activate(context: vscode.ExtensionContext) {
-	diagnostics = vscode.languages.createDiagnosticCollection('deadweight');
+	diagnostics = vscode.languages.createDiagnosticCollection('prunely');
 	context.subscriptions.push(diagnostics);
 
 	context.subscriptions.push(
-		vscode.commands.registerCommand('deadweight.scan', async () => {
+		vscode.commands.registerCommand('prunely.scan', async () => {
 			const { envKeys, dependencies, paths } = await scanWorkspace();
 			const parts = [
 				plural(envKeys, 'unused .env key', 'unused .env keys'),
@@ -65,8 +65,8 @@ export function activate(context: vscode.ExtensionContext) {
 			];
 			vscode.window.showInformationMessage(
 				envKeys + dependencies + paths === 0
-					? 'Deadweight: nothing unused found.'
-					: `Deadweight: found ${parts.join(', ')}.`
+					? 'Prunely: nothing unused found.'
+					: `Prunely: found ${parts.join(', ')}.`
 			);
 		})
 	);
@@ -90,7 +90,7 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 		}),
 		vscode.workspace.onDidChangeConfiguration((e) => {
-			if (e.affectsConfiguration('deadweight')) {
+			if (e.affectsConfiguration('prunely')) {
 				scheduleScan();
 			}
 		}),
@@ -99,8 +99,8 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Used by the "Always ignore" Quick Fix; hidden from the Command Palette.
 	context.subscriptions.push(
-		vscode.commands.registerCommand('deadweight.ignoreName', async (name: string, scope: vscode.Uri) => {
-			const config = vscode.workspace.getConfiguration('deadweight', scope);
+		vscode.commands.registerCommand('prunely.ignoreName', async (name: string, scope: vscode.Uri) => {
+			const config = vscode.workspace.getConfiguration('prunely', scope);
 			const current = config.get<string[]>('ignore', []);
 			if (!current.includes(name)) {
 				const target = vscode.workspace.workspaceFolders
@@ -165,11 +165,11 @@ class RemoveUnusedProvider implements vscode.CodeActionProvider {
 		_range: vscode.Range,
 		context: vscode.CodeActionContext
 	): vscode.CodeAction[] {
-		const ours = context.diagnostics.filter((d) => d.source === 'deadweight');
+		const ours = context.diagnostics.filter((d) => d.source === 'prunely');
 		if (ours.length === 0) {
 			return [];
 		}
-		const all = (diagnostics.get(document.uri) ?? []).filter((d) => d.source === 'deadweight');
+		const all = (diagnostics.get(document.uri) ?? []).filter((d) => d.source === 'prunely');
 		const isEnv = isEnvFile(document.uri);
 		const removeEdit = isEnv ? removeEnvLines : removeJsonEntries;
 		const actions: vscode.CodeAction[] = [];
@@ -203,7 +203,7 @@ class RemoveUnusedProvider implements vscode.CodeActionProvider {
 			}
 
 			const action = new vscode.CodeAction(`Always ignore '${name}' in this workspace`, vscode.CodeActionKind.QuickFix);
-			action.command = { title: action.title, command: 'deadweight.ignoreName', arguments: [name, document.uri] };
+			action.command = { title: action.title, command: 'prunely.ignoreName', arguments: [name, document.uri] };
 			action.diagnostics = [diagnostic];
 			actions.push(action);
 		}
@@ -212,12 +212,12 @@ class RemoveUnusedProvider implements vscode.CodeActionProvider {
 	}
 }
 
-// Adds "# deadweight-ignore" (or "//") on its own line above, matching the line's indentation.
+// Adds "# prunely-ignore" (or "//") on its own line above, matching the line's indentation.
 function insertIgnoreComment(document: vscode.TextDocument, line: number, marker: string): vscode.WorkspaceEdit {
 	const indent = /^\s*/.exec(document.lineAt(line).text)?.[0] ?? '';
 	const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
 	const edit = new vscode.WorkspaceEdit();
-	edit.insert(document.uri, new vscode.Position(line, 0), `${indent}${marker} deadweight-ignore${eol}`);
+	edit.insert(document.uri, new vscode.Position(line, 0), `${indent}${marker} prunely-ignore${eol}`);
 	return edit;
 }
 
@@ -304,7 +304,7 @@ async function scanWorkspace(): Promise<{ envKeys: number; dependencies: number;
 		return usage;
 	};
 
-	const isIgnoredName = ignoreMatcher(vscode.workspace.getConfiguration('deadweight').get<string[]>('ignore', []));
+	const isIgnoredName = ignoreMatcher(vscode.workspace.getConfiguration('prunely').get<string[]>('ignore', []));
 	const results = new Map<string, { uri: vscode.Uri; found: vscode.Diagnostic[] }>();
 	const counts = { envKeys: 0, dependencies: 0, paths: 0 };
 
@@ -367,7 +367,7 @@ function mergeUsage(files: FileUsage[]): Usage {
 	return usage;
 }
 
-// Drops findings silenced by the `deadweight.ignore` setting or a `deadweight-ignore` comment.
+// Drops findings silenced by the `prunely.ignore` setting or a `prunely-ignore` comment.
 async function withoutIgnored(
 	uri: vscode.Uri,
 	found: vscode.Diagnostic[],
@@ -479,7 +479,7 @@ async function scanPackageJson(uri: vscode.Uri, usage: Usage): Promise<vscode.Di
 
 	const scriptsNode = findNodeAtLocation(root, ['scripts']);
 	const scripts = (scriptsNode?.children ?? []).map((prop) => String(prop.children?.[1]?.value ?? '')).join('\n');
-	const checkDev = vscode.workspace.getConfiguration('deadweight', uri).get<boolean>('checkDevDependencies', false);
+	const checkDev = vscode.workspace.getConfiguration('prunely', uri).get<boolean>('checkDevDependencies', false);
 	const sections = checkDev ? [...DEP_SECTIONS, 'devDependencies'] : DEP_SECTIONS;
 
 	const candidates: { name: string; section: string; keyNode: JsonNode }[] = [];
@@ -795,7 +795,7 @@ function makeDiagnostic(
 	severity = vscode.DiagnosticSeverity.Warning
 ): vscode.Diagnostic {
 	const diagnostic = new vscode.Diagnostic(range, message, severity);
-	diagnostic.source = 'deadweight';
+	diagnostic.source = 'prunely';
 	diagnostic.code = code;
 	return diagnostic;
 }

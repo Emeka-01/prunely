@@ -1,4 +1,4 @@
-Deadweight includes the following third-party software, bundled into dist/extension.js.
+Prunely includes the following third-party software, bundled into dist/extension.js.
 
 ------------------------------------------------------------------------
 jsonc-parser 3.3.1

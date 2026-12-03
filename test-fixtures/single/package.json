@@ -1,5 +1,5 @@
 {
-  "name": "deadweight-test",
+  "name": "prunely-test",
   "scripts": {
     "dev": "nodemon index.js"
   },
