@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34b36a"/>
+      <stop offset="1" stop-color="#176b3c"/>
+    </linearGradient>
+    <path id="leaf" d="M0 0 C20 -16 20 -48 0 -64 C-20 -48 -20 -16 0 0 Z"/>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <g fill="#fff">
+    <!-- stem, cleanly cut at the top -->
+    <path d="M64 204 L156 112" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+    <use href="#leaf" transform="translate(96 172) rotate(-30)"/>
+    <use href="#leaf" transform="translate(128 140) rotate(85)"/>
+    <!-- the pruned piece, falling away -->
+    <g opacity="0.45" transform="translate(196 72) rotate(20)">
+      <path d="M-14 14 L8 -8" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+      <use href="#leaf" transform="translate(2 -2) rotate(-30) scale(0.8)"/>
+    </g>
+  </g>
+  <!-- cut mark -->
+  <path d="M154 82 L186 114" stroke="#fff" stroke-opacity="0.8" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 9"/>
+</svg>

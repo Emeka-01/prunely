@@ -1,6 +1,7 @@
 {
   "name": "prunely",
   "displayName": "Prunely",
+  "icon": "images/icon.png",
   "description": "Find what's unused. Remove what's unnecessary. Keep your project lean. Flags unused dependencies, stale .env keys and dead tsconfig paths.",
   "version": "0.1.0",
   "publisher": "MechX",
